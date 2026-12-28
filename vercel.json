@@ -1,0 +1,17 @@
+{
+  "github": {
+    "silent": true
+  },
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "*": false
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/warm",
+      "schedule": "0 12 * * *"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+import { NextResponse } from "next/server";
+import { connection } from "next/server";
+import { loadDashboardForVisit, serverTimingHeader } from "@/lib/cache";
+
+export async function GET() {
+  await connection();
+  try {
+    const visit = await loadDashboardForVisit();
+    const payload = visit.payload;
+    const response = NextResponse.json({
+      open: payload.openPrs,
+      recent: payload.recentPrs,
+      summary: payload.summary,
+      refreshedAt: payload.refreshedAt,
+      mock: payload.mock,
+    });
+    response.headers.set(
+      "Server-Timing",
+      serverTimingHeader({
+        dashboard: visit.waitMs,
+        age: visit.ageMs,
+      }),
+    );
+    response.headers.set(
+      "X-Dashboard-Cache",
+      visit.servedFresh ? "fresh" : "snapshot",
+    );
+    return response;
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to load pull requests";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
