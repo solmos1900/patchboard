@@ -8,7 +8,11 @@ export const OWNER = "your-username";
 /** Your first name, shown at the top of the app. */
 export const OWNER_NAME = "Alex";
 
-/** The repositories you want to work on. All must belong to OWNER. */
+/**
+ * One line per project: just the repository name, spelled as on GitHub,
+ * in quotes with a comma after it. All must belong to OWNER. Don't list
+ * your copy of Patchboard; it's included automatically.
+ */
 export const APPS = [
   "habit-tracker",
   "resume-builder",

@@ -33,13 +33,40 @@ choose **Private**. Import rather than fork: a fork of a public repository is pu
 screenshots are saved inside your copy.
 
 ## 2. Tell it who you are
-In your copy, edit [`src/config.ts`](src/config.ts) on GitHub (pencil icon) and commit:
+In your copy, open [`src/config.ts`](src/config.ts) on GitHub, click the pencil icon, change the values between
+the quotes and commit.
 
-- `OWNER`: your GitHub username
-- `OWNER_NAME`: your first name
-- `APPS`: the repositories you want to work on (all yours)
-- `DASHBOARD_REPO`: the name you gave your copy
-- `MERGE_BY_HAND_APP`: `""`, unless one app's pull requests should always be flagged for you
+Say your GitHub username is `jsmith` and your projects are at `github.com/jsmith/budget-app`,
+`github.com/jsmith/My-Website` and `github.com/jsmith/recipes`, and you named your copy `patchboard`:
+
+```ts
+export const OWNER = "jsmith";
+export const OWNER_NAME = "Jordan";
+
+export const APPS = [
+  "budget-app",
+  "My-Website",
+  "recipes",
+];
+
+export const DASHBOARD_REPO = "patchboard";
+export const MERGE_BY_HAND_APP = "";
+```
+
+| Setting | What to type |
+| --- | --- |
+| `OWNER` | Your GitHub username, the part right after `github.com/` |
+| `OWNER_NAME` | Your first name, shown at the top of the app |
+| `APPS` | One line per project: the repository's name in quotes, followed by a comma |
+| `DASHBOARD_REPO` | The name you gave your copy in step 1 |
+| `MERGE_BY_HAND_APP` | Leave as `""`. Or one name from `APPS`, to always flag its pull requests for you to merge |
+
+For `APPS`:
+
+- Type only the name: `"budget-app"`, not `"jsmith/budget-app"` or a web address.
+- Spell it exactly as GitHub does, including capitals and hyphens.
+- Add or delete lines to match how many projects you have. One is fine.
+- Don't list your copy of Patchboard; it's included automatically.
 
 ## 3. Create a GitHub token
 GitHub → **Settings → Developer settings → Fine-grained tokens → Generate new token**.
