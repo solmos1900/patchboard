@@ -2,6 +2,12 @@
 
 How to update your copy: [docs/SETUP.md](docs/SETUP.md#updating-your-copy). Newest first.
 
+## December 28, 2026: new logo
+
+**Changed**
+- New app logo on the Home Screen and browser tab. On iPhone, remove Patchboard from your Home Screen and add
+  it again to see it.
+
 ## December 28, 2026
 
 **Changed**

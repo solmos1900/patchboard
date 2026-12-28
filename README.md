@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" alt="" width="96"></p>
+
 <h1 align="center">Patchboard: find bugs and ship features from your phone</h1>
 
 <p align="center">One board for all your projects. Claude finds the bugs and builds the fixes. You decide what ships.</p>
