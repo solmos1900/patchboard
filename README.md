@@ -27,28 +27,42 @@ Every open bug, feature and change for all your projects sits in one list, sorte
 digging through Claude sessions to work out where something went. Finished items stay listed for two weeks, and
 remain as issues in your GitHub repositories.
 
+When you're ready, Claude writes a plan in plain words and builds it only after you say so.
+
 <p align="center">
   <img src="docs/images/add.png" alt="Add a note: project, description, screenshots and type" width="260">
   <img src="docs/images/notes.png" alt="One list of notes across projects, with a plan waiting on you and a note not started" width="260">
+  <img src="docs/images/plan.png" alt="A plan with a Build this plan button" width="260">
 </p>
 
-### Read the plan, then build
+### Get your bugs found for you
 
-Claude writes a plan in plain words. Nothing is built until you say so.
+A scheduled Claude task scans your recent code changes every other day, or as often as you choose, and the Claude
+app can notify you with what it found. In Patchboard, each bug shows:
 
-<p align="center"><img src="docs/images/plan.png" alt="A plan with a Build this plan button" width="260"></p>
+- how severe it is and which project it's in
+- why it matters, in plain words
+- a checklist if it needs something from you, such as a database change or a key
 
-### Catch bugs you didn't
+Tap **Approve** and Claude starts the fix and opens a pull request.
 
-A scheduled scan files bugs by severity and flags the ones that need you, such as a database change. Tap **Approve** to have it fixed.
+<p align="center">
+  <img src="docs/images/bugs.png" alt="A high severity bug with its project and an Approve button" width="260">
+</p>
 
-<p align="center"><img src="docs/images/bugs.png" alt="The Bugs tab sorted by severity" width="260"></p>
+### Review pull requests
 
-### Merge from your phone
+Pull requests from all your projects are in one place. Read what changed and why, check the tests and the code,
+then merge.
 
-See what changed, then merge or ask for changes.
+Want something different on a change built from your notes? Tap **Ask for changes** and type it. Claude revises
+the same pull request and alerts you when it's ready to check again.
 
-<p align="center"><img src="docs/images/merge.png" alt="Reviewing and merging a pull request" width="260"></p>
+<p align="center">
+  <img src="docs/images/merge.png" alt="A pull request with checks passing, Merge and Ask for changes" width="260">
+</p>
+
+It all works on your phone or your computer, set up around your own projects.
 
 ## Quick start
 
