@@ -86,7 +86,9 @@ In [Vercel](https://vercel.com/new), import your copy and add two environment va
 Deploy. Only pushes to `main` redeploy. After changing a variable, redeploy by hand.
 
 ## 5. Add storage
-Vercel → your project → **Storage** → create a **Blob** store and connect it. Redeploy.
+Vercel → your project → **Storage** → create a **Blob** store, choose **Private** access, and connect it. Then
+check that **Settings → Environment Variables** lists `BLOB_READ_WRITE_TOKEN`, and redeploy. Alerts and Face ID
+need both.
 
 ## 6. Connect Claude (plans and builds)
 1. Edit [`docs/plan-build-task.txt`](docs/plan-build-task.txt): replace every `your-username/patchboard` with your copy and every other
@@ -131,7 +133,7 @@ skill to your Claude account and name it in that app's `CLAUDE.md`.
 | --- | --- |
 | Not started | Tap **Write the plan** |
 | Plan ready to review | Read it, then **Build this plan** or **Ask for changes** |
-| Planning or Building | Wait for the alert, or tap **Watch progress** |
+| Writing the plan or Building | Wait for the alert, or tap **Watch progress** |
 | Ready to review and merge | Read the changes, try it, then **Merge** |
 
 Button colors: teal moves work forward, gray is neutral, blue opens something else, amber redoes, red closes.
@@ -139,7 +141,8 @@ Button colors: teal moves work forward, gray is neutral, blue opens something el
 ## 10. Find and fix bugs (optional)
 The **Bugs** tab lists open issues labelled `bug` plus `severity: critical`, `high`, `medium` or `low`, sorted by
 severity, with a flag and checklist on the ones that need something from you outside the code, such as a
-database change, a script or a key.
+database change, a script or a key. The tab opens on bugs that still need your review; once you tap **Approve**,
+find the bug again by changing **Filters and sort**.
 
 At [claude.ai/code/routines](https://claude.ai/code/routines), create two more tasks, attach your apps, and set
 the repository names and `your-username` in each file before pasting it:
@@ -174,7 +177,7 @@ USE_MOCK_DATA=1 DASHBOARD_PASSWORD=preview npm run dev -- --port 43123
 ```
 
 ```bash
-npm test && npx tsc --noEmit && npm run lint && npm run build
+npm test && npm run build && npx tsc --noEmit && npm run lint
 ```
 
 To get updates into an imported copy, pull from this repository and keep your own `src/config.ts`.

@@ -16,6 +16,9 @@ import {
   hasPlan,
   resultId,
 } from "./note-status";
+import { APPS, OWNER } from "../config";
+
+const APP = APPS[0];
 
 const base = { closed: false, stage: null, pr: null, planMark: null } as const;
 const pr = { state: "open", merged: false, draft: false, awaitingChanges: false } as const;
@@ -82,7 +85,7 @@ describe("text helpers", () => {
   });
   it("splits what buildIssue wrote", () => {
     const parsed = parseNoteInput({
-      repo: "your-username/planner",
+      repo: `${OWNER}/${APP}`,
       description: "Broken",
     });
     assert.ok("note" in parsed);

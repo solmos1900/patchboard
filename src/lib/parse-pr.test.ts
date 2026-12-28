@@ -8,6 +8,10 @@ import {
   extractReferencedIssueNumbers,
   isLikelyFeaturePr,
 } from "./parse-pr";
+import { MERGE_BY_HAND_APP } from "../config";
+
+// Typed as any string, so the checks compile whatever your settings say.
+const mergeByHand: string = MERGE_BY_HAND_APP;
 
 describe("extractReferencedIssueNumbers", () => {
   it("parses closes/fixes/resolves and plain hashes", () => {
@@ -46,9 +50,9 @@ Adds a waitlist.`,
 });
 
 describe("deriveWaitingReasons", () => {
-  it("flags habit-tracker, drafts, setup, forks, and features", () => {
+  it("flags merge-by-hand, drafts, setup, forks, and features", () => {
     const reasons = deriveWaitingReasons({
-      repoName: "habit-tracker",
+      repoName: mergeByHand || "any-app",
       draft: true,
       isFork: true,
       authorIsOwner: false,
@@ -71,7 +75,8 @@ describe("deriveWaitingReasons", () => {
       ],
     });
     const ids = reasons.map((r) => r.id);
-    assert.ok(ids.includes("merge_by_hand"));
+    // Only flagged when the settings name an app to merge by hand.
+    assert.equal(ids.includes("merge_by_hand"), mergeByHand !== "");
     assert.ok(ids.includes("draft"));
     assert.ok(ids.includes("awaiting_setup"));
     assert.ok(ids.includes("outside_contributor"));

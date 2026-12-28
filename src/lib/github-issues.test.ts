@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { fetchAllBugIssues } from "./github";
+import { APPS, OWNER } from "../config";
+
+const APP = APPS[0];
 
 const realFetch = globalThis.fetch;
 const DAY = 24 * 60 * 60 * 1000;
@@ -35,7 +38,7 @@ describe("fetchAllBugIssues", () => {
       urls.push(url);
       const page = Number(new URL(url).searchParams.get("page"));
       let body: unknown[] = [];
-      if (url.includes("/habit-tracker/") && url.includes("state=open")) {
+      if (url.includes(`/${APP}/`) && url.includes("state=open")) {
         // 108 open bugs: a full first page, then 8 more.
         body =
           page === 1
@@ -43,7 +46,7 @@ describe("fetchAllBugIssues", () => {
             : page === 2
               ? Array.from({ length: 8 }, (_, i) => issue(101 + i))
               : [];
-      } else if (url.includes("/habit-tracker/") && url.includes("state=closed")) {
+      } else if (url.includes(`/${APP}/`) && url.includes("state=closed")) {
         body =
           page === 1
             ? [
@@ -63,7 +66,7 @@ describe("fetchAllBugIssues", () => {
     }) as typeof fetch;
 
     const bugs = await fetchAllBugIssues();
-    const habits = bugs.filter((b) => b.repo === "your-username/habit-tracker");
+    const habits = bugs.filter((b) => b.repo === `${OWNER}/${APP}`);
     const numbers = new Set(habits.map((b) => b.number));
 
     assert.equal(habits.filter((b) => b.state === "open").length, 108);

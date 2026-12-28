@@ -6,6 +6,10 @@ import {
   mergePrLinksIntoIssues,
   sortPullRequests,
 } from "./pr-utils";
+import { MERGE_BY_HAND_APP } from "../config";
+
+// Typed as any string, so the checks compile whatever your settings say.
+const mergeByHand: string = MERGE_BY_HAND_APP;
 
 describe("mock pull requests", () => {
   it("includes waiting reasons and cross-links bugs", () => {
@@ -25,7 +29,11 @@ describe("mock pull requests", () => {
     );
 
     const habitsPr = open.find((pr) => pr.number === 55);
-    assert.ok(habitsPr!.reasons.some((r) => r.id === "merge_by_hand"));
+    // The sample data's habit-tracker is flagged only if the settings name it.
+    assert.equal(
+      habitsPr!.reasons.some((r) => r.id === "merge_by_hand"),
+      mergeByHand === "habit-tracker",
+    );
     assert.ok(habitsPr!.reasons.some((r) => r.id === "approve_bugs_first"));
 
     const linked = mergePrLinksIntoIssues(issues, open);

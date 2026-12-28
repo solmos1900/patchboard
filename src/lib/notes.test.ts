@@ -7,9 +7,12 @@ import {
   screenshotPath,
   titleFrom,
 } from "./notes";
+import { APPS, OWNER } from "../config";
+
+const APP = APPS[0];
 
 const base = {
-  repo: "your-username/planner",
+  repo: `${OWNER}/${APP}`,
   description: "Save button does nothing\nTried twice",
 };
 
@@ -58,7 +61,7 @@ describe("noteHeading", () => {
   });
   it("prefers the type you picked", () => {
     const body = "**Type:** bug\n\n### Description\nx";
-    assert.equal(noteHeading("planner/change: Fix it", body).type, "bug");
+    assert.equal(noteHeading(`${APP}/change: Fix it`, body).type, "bug");
     assert.equal(noteHeading("Plain title", body).type, "bug");
   });
   it("leaves other titles alone", () => {

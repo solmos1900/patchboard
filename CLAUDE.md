@@ -31,9 +31,9 @@ There is no CI on GitHub, so run these yourself:
 
 ```bash
 npm test
+npm run build
 npx tsc --noEmit
 npm run lint
-npm run build
 ```
 
 To see the bug and pull request tabs on sample data, with no GitHub token:

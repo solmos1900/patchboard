@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { describe, it } from "node:test";
 import { alertFromEvent, verifySignature } from "./github-events";
+import { APPS, DASHBOARD_REPO, OWNER } from "../config";
 
-const repository = { full_name: "your-username/planner", name: "planner" };
+const APP = APPS[0];
+
+const repository = { full_name: `${OWNER}/${APP}`, name: APP };
 const pr = (login: string, extra = {}) => ({
   action: "opened",
   repository,
@@ -29,23 +32,23 @@ describe("verifySignature", () => {
 describe("alertFromEvent", () => {
   it("alerts on the owner's ready and merged Patchboard PRs", () => {
     assert.equal(
-      alertFromEvent("pull_request", pr("your-username"))?.title,
-      "Ready for review · planner",
+      alertFromEvent("pull_request", pr(OWNER))?.title,
+      `Ready for review · ${APP}`,
     );
-    const merged = { ...pr("your-username", { merged: true }), action: "closed" };
-    assert.equal(alertFromEvent("pull_request", merged)?.title, "Merged · planner");
+    const merged = { ...pr(OWNER, { merged: true }), action: "closed" };
+    assert.equal(alertFromEvent("pull_request", merged)?.title, `Merged · ${APP}`);
   });
   it("opens inside Patchboard", () => {
-    const linked = pr("your-username", {
+    const linked = pr(OWNER, {
       body: "<!-- patchboard-build -->\nCloses #9",
     });
     assert.equal(
       alertFromEvent("pull_request", linked)?.url,
-      "/notes/your-username/planner/9",
+      `/notes/${OWNER}/${APP}/9`,
     );
     assert.equal(
-      alertFromEvent("pull_request", pr("your-username"))?.url,
-      "/pulls/your-username/planner/1",
+      alertFromEvent("pull_request", pr(OWNER))?.url,
+      `/pulls/${OWNER}/${APP}/1`,
     );
   });
   it("alerts when requested changes are pushed", () => {
@@ -56,35 +59,35 @@ describe("alertFromEvent", () => {
       comment: {
         body: "<!-- patchboard-revised -->\nDone",
         html_url: "https://example.com/c",
-        user: { login: "your-username" },
+        user: { login: OWNER },
       },
     });
-    assert.equal(alert?.title, "Changes made · planner");
+    assert.equal(alert?.title, `Changes made · ${APP}`);
     assert.equal(alert?.body, "Fix\nTap to review them again.");
-    assert.equal(alert?.url, "/pulls/your-username/planner/3");
+    assert.equal(alert?.url, `/pulls/${OWNER}/${APP}/3`);
   });
   it("keeps change alerts on the note, and names this app", () => {
     const alert = alertFromEvent("issue_comment", {
       action: "created",
       repository: {
-        full_name: "your-username/patchboard",
-        name: "patchboard",
+        full_name: `${OWNER}/${DASHBOARD_REPO}`,
+        name: DASHBOARD_REPO,
       },
       issue: { number: 3, title: "Fix", body: "Closes #2", pull_request: {} },
       comment: {
         body: "<!-- patchboard-revised -->",
         html_url: "https://example.com/c",
-        user: { login: "your-username" },
+        user: { login: OWNER },
       },
     });
     assert.equal(alert?.title, "Changes made · Patchboard");
-    assert.equal(alert?.url, "/notes/your-username/patchboard/2");
+    assert.equal(alert?.url, `/notes/${OWNER}/${DASHBOARD_REPO}/2`);
   });
   it("ignores drafts, outsiders and unmarked PRs", () => {
     for (const event of [
-      pr("your-username", { draft: true }),
+      pr(OWNER, { draft: true }),
       pr("stranger"),
-      pr("your-username", { body: "plain" }),
+      pr(OWNER, { body: "plain" }),
     ]) {
       assert.equal(alertFromEvent("pull_request", event), null);
     }
@@ -101,8 +104,8 @@ describe("alertFromEvent", () => {
       },
     });
     assert.equal(
-      alertFromEvent("issue_comment", event("your-username"))?.title,
-      "Plan ready · planner",
+      alertFromEvent("issue_comment", event(OWNER))?.title,
+      `Plan ready · ${APP}`,
     );
     assert.equal(alertFromEvent("issue_comment", event("stranger")), null);
   });
