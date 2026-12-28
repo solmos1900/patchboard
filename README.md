@@ -14,6 +14,8 @@
   <img src="docs/images/merge.png" alt="A pull request with checks passing and a Merge button" width="260">
 </p>
 
+<p align="center"><sub>Your notes &nbsp;·&nbsp; Bugs Claude found &nbsp;·&nbsp; A change ready to merge</sub></p>
+
 ## What you can do
 
 ### Jot it down while you test
