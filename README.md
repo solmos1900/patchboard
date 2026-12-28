@@ -18,11 +18,19 @@
 
 ## What you can do
 
-### Jot it down while you test
+### Jot it down on the go
 
-Pick the app, type a line, add a screenshot.
+Think of a feature while you're out? Spot a bug while using your app? Type a line, pick the project, add a
+screenshot, and it's saved.
 
-<p align="center"><img src="docs/images/add.png" alt="Add a note: app, description, screenshots and type" width="260"></p>
+Every open bug, feature and change for all your projects sits in one list, sorted by what needs you. No more
+digging through Claude sessions to work out where something went. Finished items stay listed for two weeks, and
+remain as issues in your GitHub repositories.
+
+<p align="center">
+  <img src="docs/images/add.png" alt="Add a note: project, description, screenshots and type" width="260">
+  <img src="docs/images/notes.png" alt="One list of notes across projects, with a plan waiting on you and a note not started" width="260">
+</p>
 
 ### Read the plan, then build
 
