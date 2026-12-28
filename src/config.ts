@@ -1,5 +1,5 @@
 /**
- * The only file to edit to make Patchboard yours. See README.md.
+ * The only file to edit to make Patchboard yours. See docs/SETUP.md.
  */
 
 /** Your GitHub username. Only issues and comments from this account are trusted. */

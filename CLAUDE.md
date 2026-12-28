@@ -5,7 +5,7 @@ merge pull requests, and approve bugs. Next.js 16 App Router, Tailwind, on Verce
 notes and bugs are issues, and labels, comments and pull requests hold their status.
 
 **Find code with [`docs/APP_MAP.md`](docs/APP_MAP.md)**: it lists the files behind each screen and job.
-Look up your area there and open only those files. Setup is in `README.md`; names and apps are in
+Look up your area there and open only those files. Setup is in `docs/SETUP.md`; names and apps are in
 `src/config.ts`. The Plan / Build task's instructions are in `docs/plan-build-task.txt`.
 
 ## Rules
