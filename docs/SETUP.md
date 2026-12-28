@@ -138,6 +138,9 @@ Your copy doesn't update itself. [`CHANGELOG.md`](../CHANGELOG.md) in the origin
 [what changed](https://github.com/solmos1900/patchboard/blob/main/CHANGELOG.md) and whether you need to do
 anything.
 
+To get an email for each update, open the [original](https://github.com/solmos1900/patchboard) and choose
+**Watch → Custom → Releases**.
+
 The first time, download your copy and point it at the original:
 
 ```bash
