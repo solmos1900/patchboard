@@ -6,7 +6,7 @@ separate notes app.
 
 | Step | What happens | You do |
 | --- | --- | --- |
-| **Find** | A scheduled Claude task scans your projects every other day and files the bugs it finds | Nothing |
+| **Find** | A scheduled Claude task checks your recent changes every other day and files the bugs it finds | Nothing |
 | **Capture** | Bugs, features and changes you notice while testing go in as notes, with screenshots | Jot it down |
 | **Decide** | Bugs are listed by severity and app | Approve the ones worth fixing |
 | **Set up** | Work that needs you (a database change, a script, a key) is flagged with a checklist | Do the manual step |
@@ -144,13 +144,22 @@ severity, with a flag and checklist on the ones that need something from you out
 database change, a script or a key. The tab opens on bugs that still need your review; once you tap **Approve**,
 find the bug again by changing **Filters and sort**.
 
-At [claude.ai/code/routines](https://claude.ai/code/routines), create two more tasks, attach your apps, and set
-the repository names and `your-username` in each file before pasting it:
+Both tasks are written to keep your Claude usage low. The scan reads only the code that changed since its last
+run, skips apps with no changes, and files at most 3 confirmed bugs per app (medium severity or higher). The fix
+task works on one app, one pull request and up to 3 approved bugs per run.
 
-- **Find bugs:** paste [`docs/bug-scan-task.txt`](docs/bug-scan-task.txt) and run it every other day. Scans use a
-  lot of your Claude usage, so run it less often if you hit limits.
+At [claude.ai/code/routines](https://claude.ai/code/routines), create two more tasks, attach your apps **and your
+copy of Patchboard**, and set the repository names and `your-username` in each file before pasting it:
+
+- **Find bugs:** paste [`docs/bug-scan-task.txt`](docs/bug-scan-task.txt). Run it every other day with the
+  custom schedule `31 5 */2 * *`. The **first run only records where to start**, so expect no bugs from it. It
+  keeps that record in an issue called "Bug scan log" in your copy. To check older code, ask Claude for a
+  one-off review.
 - **Fix approved bugs:** paste [`docs/fix-bot-task.txt`](docs/fix-bot-task.txt). Add an **API** trigger and set
-  `FIX_WEBHOOK_URL` and `FIX_WEBHOOK_KEY` in Vercel, so tapping **Approve** starts it.
+  `FIX_WEBHOOK_URL` and `FIX_WEBHOOK_KEY` in Vercel, so tapping **Approve** starts it. A weekly schedule
+  (`37 5 * * 0`) catches anything missed.
+
+Remove connectors the tasks don't need, and check your usage after the first few runs.
 
 Set `REVISE_WEBHOOK_URL` to have a task rewrite a report after you comment. See
 [`.env.example`](.env.example) for every setting.
