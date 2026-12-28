@@ -3,6 +3,8 @@ import type { GreenlightMode } from "./greenlight";
 
 export const PLAN_MARKER = "<!-- patchboard-plan -->";
 export const PR_MARKER = "<!-- patchboard-build -->";
+/** On a pull request from the bug fix task, which has no note behind it. */
+export const FIX_MARKER = "<!-- patchboard-fix -->";
 /** On a comment you sent from Patchboard asking for changes. */
 export const FEEDBACK_MARKER = "<!-- patchboard-feedback -->";
 /** On the task's comment once it has pushed those changes. */

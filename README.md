@@ -55,8 +55,8 @@ Tap **Approve** and Claude starts the fix and opens a pull request.
 Pull requests from all your projects are in one place. Read what changed and why, check the tests and the code,
 then merge.
 
-Want something different on a change built from your notes? Tap **Ask for changes** and type it. Claude revises
-the same pull request and alerts you when it's ready to check again.
+Want something different on a change Claude made, from a note or a bug? Tap **Ask for changes** and type it.
+Claude revises the same pull request and alerts you when it's ready to check again.
 
 <p align="center">
   <img src="docs/images/merge.png" alt="A pull request with checks passing, Merge and Ask for changes" width="260">

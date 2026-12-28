@@ -51,6 +51,22 @@ describe("alertFromEvent", () => {
       `/pulls/${OWNER}/${APP}/1`,
     );
   });
+  it("alerts on a bug fix PR and opens the PR, not a note", () => {
+    const body = "Closes #9\n<!-- patchboard-fix -->";
+    const opened = alertFromEvent("pull_request", pr(OWNER, { body }));
+    assert.equal(opened?.url, `/pulls/${OWNER}/${APP}/1`);
+    const revised = alertFromEvent("issue_comment", {
+      action: "created",
+      repository,
+      issue: { number: 3, title: "Fix", body, pull_request: {} },
+      comment: {
+        body: "<!-- patchboard-revised -->",
+        html_url: "https://example.com/c",
+        user: { login: OWNER },
+      },
+    });
+    assert.equal(revised?.url, `/pulls/${OWNER}/${APP}/3`);
+  });
   it("alerts when requested changes are pushed", () => {
     const alert = alertFromEvent("issue_comment", {
       action: "created",
@@ -73,7 +89,7 @@ describe("alertFromEvent", () => {
         full_name: `${OWNER}/${DASHBOARD_REPO}`,
         name: DASHBOARD_REPO,
       },
-      issue: { number: 3, title: "Fix", body: "Closes #2", pull_request: {} },
+      issue: { number: 3, title: "Fix", body: "<!-- patchboard-build -->\nCloses #2", pull_request: {} },
       comment: {
         body: "<!-- patchboard-revised -->",
         html_url: "https://example.com/c",

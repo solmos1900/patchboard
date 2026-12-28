@@ -2,6 +2,7 @@
 import { appName } from "./client-api";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
+  FIX_MARKER,
   PLAN_MARKER,
   PR_MARKER,
   REVISED_MARKER,
@@ -64,9 +65,12 @@ export function alertFromEvent(event: string, payload: Payload): Alert | null {
     body: `${item}\n${next}`,
     url,
   });
-  /** The note a pull request closes, else the pull request itself. */
+  /**
+   * The note a pull request closes, else the pull request itself. Only work
+   * built from a note has one; a bug fix closes an ordinary bug.
+   */
   const pullUrl = (number: number, text: string | null | undefined) => {
-    const note = closesIssue(text ?? null);
+    const note = text?.includes(PR_MARKER) ? closesIssue(text) : null;
     return note
       ? notePath(repo.full_name, note)
       : pullPath(repo.full_name, number);
@@ -75,7 +79,8 @@ export function alertFromEvent(event: string, payload: Payload): Alert | null {
   if (event === "pull_request" && payload.pull_request) {
     const pr = payload.pull_request;
     // Markers are only trusted from the owner: outsiders can copy them.
-    if (!isOwner(pr.user) || !pr.body?.includes(PR_MARKER)) return null;
+    const ours = [PR_MARKER, FIX_MARKER].some((m) => pr.body?.includes(m));
+    if (!isOwner(pr.user) || !ours) return null;
     const make = (what: string, next: string) =>
       alert(what, pr.title, next, pullUrl(pr.number, pr.body));
     if (payload.action === "closed" && pr.merged) {

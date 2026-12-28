@@ -11,7 +11,8 @@ Look up your area there and open only those files. Setup is in `docs/SETUP.md`; 
 ## Rules
 - **Hidden tags and labels are a contract** between the app and the Plan / Build task: the `patchboard-*`
   tags in `src/lib/note-status.ts` and labels in `src/lib/greenlight.ts`. If you change one, update
-  `docs/plan-build-task.txt` too, and say in the pull request that it must be pasted into the task again.
+  `docs/plan-build-task.txt` (and `docs/fix-bot-task.txt` for `patchboard-fix`) too, and say in the pull
+  request that the task needs pasting again.
 - **Text can mention a tag without being one.** Check for the tag you expect before the change-request tag.
 - **Only the owner counts.** Ignore issues and comments from anyone but `REPO_OWNER_LOGIN`; some repos may be public.
 - **Building always starts from a plan**, and merging happens only when the owner taps it. Merges pin the
