@@ -90,6 +90,7 @@ Then [add storage](docs/SETUP.md#5-add-storage), [connect Claude](docs/SETUP.md#
 - Run your **own copy**. Your site acts with your GitHub access, so don't share it.
 - Nothing merges until you tap **Merge**.
 - Secrets stay in Vercel. Never commit them.
+- Updates don't arrive on their own. See [updating your copy](docs/SETUP.md#updating-your-copy).
 - Screenshots above use made-up sample projects.
 
 ## Develop

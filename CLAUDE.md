@@ -27,6 +27,9 @@ Look up your area there and open only those files. Setup is in `docs/SETUP.md`; 
   neutral, blue opens something else, amber redoes, red closes). Never leave a button as plain text.
 - Messages shown to the owner are plain words, not error codes (`UserError` in `src/lib/task.ts`).
 
+- **People run their own copies.** For a change they can see, or one needing a setup step, add it to
+  `CHANGELOG.md`.
+
 ## Check your work
 There is no CI on GitHub, so run these yourself:
 

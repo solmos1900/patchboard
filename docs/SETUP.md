@@ -68,11 +68,12 @@ check that **Settings → Environment Variables** lists `BLOB_READ_WRITE_TOKEN`,
 need both.
 
 ## 6. Connect Claude (plans and builds)
-1. Edit [`docs/plan-build-task.txt`](plan-build-task.txt): replace every `your-username/patchboard` with your copy and every other
-   `your-username` with your GitHub username.
+1. Open [`docs/plan-build-task.txt`](plan-build-task.txt) and copy all of it. **Don't edit the file** in your
+   copy, or later updates will conflict.
 2. At [claude.ai/code/routines](https://claude.ai/code/routines), create a task. Attach your copy and every app.
-3. Paste the whole of `plan-build-task.txt` as its instructions, and nothing else. Remove connectors it
-   doesn't need.
+3. Paste it as the task's instructions, and nothing else. **In the task box**, replace every
+   `your-username/patchboard` with your copy, then every other `your-username` with your GitHub username. Remove
+   connectors it doesn't need.
 4. Add an **API** trigger. Copy its URL and token.
 5. In Vercel, set `PATCHBOARD_WEBHOOK_URL` to the URL (it ends in `/fire`) and `PATCHBOARD_WEBHOOK_KEY` to the
    token. Redeploy.
@@ -116,7 +117,8 @@ run, skips apps with no changes, and files at most 3 confirmed bugs per app (med
 task works on one app, one pull request and up to 3 approved bugs per run.
 
 At [claude.ai/code/routines](https://claude.ai/code/routines), create two more tasks, attach your apps **and your
-copy of Patchboard**, and set the repository names and `your-username` in each file before pasting it:
+copy of Patchboard**. Paste each file's text into its task, then set the repository names and `your-username`
+**in the task box**, not in the file:
 
 - **Find bugs:** paste [`docs/bug-scan-task.txt`](bug-scan-task.txt). Run it every other day with the
   custom schedule `31 5 */2 * *`. The **first run only records where to start**, so expect no bugs from it. It
@@ -130,6 +132,56 @@ Remove connectors the tasks don't need, and check your usage after the first few
 
 Set `REVISE_WEBHOOK_URL` to have a task rewrite a report after you comment. See
 [`.env.example`](../.env.example) for every setting.
+
+## Updating your copy
+Your copy doesn't update itself. [`CHANGELOG.md`](../CHANGELOG.md) in the original says
+[what changed](https://github.com/solmos1900/patchboard/blob/main/CHANGELOG.md) and whether you need to do
+anything.
+
+The first time, download your copy and point it at the original:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/patchboard.git
+```
+
+```bash
+cd patchboard
+```
+
+```bash
+git remote add upstream https://github.com/solmos1900/patchboard.git
+```
+
+Then, for each update:
+
+```bash
+git pull --no-rebase upstream main
+```
+
+```bash
+git push
+```
+
+Vercel redeploys on its own. Your settings in `src/config.ts` are kept. If the changelog says a task's
+instructions changed, paste them into the task again (steps 6 and 10).
+
+**If it says `CONFLICT` in a `docs/...-task.txt` file**, you edited that file earlier. Take the new version, then
+finish the update:
+
+```bash
+git checkout upstream/main -- docs/plan-build-task.txt docs/bug-scan-task.txt docs/fix-bot-task.txt
+```
+
+```bash
+git commit --no-edit
+```
+
+```bash
+git push
+```
+
+Your Claude tasks keep their own text, so nothing there is lost. A conflict in any other file means you changed
+the code; ask Claude Code to merge it.
 
 ## If something doesn't work
 | Problem | Check |
