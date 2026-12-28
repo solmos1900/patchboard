@@ -36,4 +36,4 @@ Paths are under `src/`.
 | Fix and revise tasks for bugs | `lib/{fix-webhook,fix-webhook-request,revise-webhook}.ts` | `fix-webhook-request.test.ts` |
 | Screenshots (branch `patchboard-assets`) | `app/api/screenshots/[id]/[n]/route.ts`, `lib/notes-github.ts` | |
 | Small saved files (passkeys, devices) | `lib/blob-json.ts` | |
-| Sample data | `lib/mock-data.ts` | |
+| Sample data | `lib/{mock-data,mock-pull}.ts` | |

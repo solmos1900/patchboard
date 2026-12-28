@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { softRevalidateDashboardCache } from "@/lib/cache";
+import { isMockDataEnabled } from "@/lib/issues";
 import {
   closeItem,
   mergePull,
@@ -22,6 +23,9 @@ export async function POST(request: Request, { params }: Params) {
     sha?: string;
   };
   try {
+    if (isMockDataEnabled()) {
+      throw new UserError("Mock mode: nothing is saved.");
+    }
     if (!ref) throw new UserError("Unknown pull request.", 404);
     if (body.action === "merge") {
       if (!/^[0-9a-f]{40}$/.test(body.sha ?? "")) {
