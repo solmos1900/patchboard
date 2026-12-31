@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronLeft, FileText, ImagePlus, Plus } from "lucide-react";
+import { ChevronLeft, ImagePlus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { StartButtons } from "@/components/start-buttons";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_SCREENSHOTS, NOTE_REPOS, NOTE_TYPES } from "@/lib/notes";
 import { appName, post, startTask } from "@/lib/client-api";
+import type { GreenlightMode } from "@/lib/greenlight";
 import type { Note } from "@/lib/notes-github";
 import { shrinkImage } from "@/lib/shrink-image";
 
@@ -112,12 +114,12 @@ export function NotesView() {
     }
   }
 
-  async function plan(note: Note) {
+  async function begin(note: Note, mode: GreenlightMode) {
     setBusy(true);
     setMessage(null);
     const startedOn = visit.current;
     try {
-      await startTask(note, "plan");
+      await startTask(note, mode);
       // Don't pull the owner away if they have already moved on.
       if (visit.current === startedOn) router.push("/");
     } catch (error) {
@@ -154,14 +156,11 @@ export function NotesView() {
             {message}
           </p>
         )}
-        <Button
-          size="touch"
-          disabled={busy}
-          onClick={() => void plan(saved)}
-        >
-          <FileText />
-          Write the plan
-        </Button>
+        <StartButtons
+          type={saved.type}
+          busy={busy}
+          onStart={(mode) => void begin(saved, mode)}
+        />
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="outline"

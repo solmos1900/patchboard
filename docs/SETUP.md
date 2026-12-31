@@ -67,7 +67,7 @@ Vercel → your project → **Storage** → create a **Blob** store, choose **Pr
 check that **Settings → Environment Variables** lists `BLOB_READ_WRITE_TOKEN`, and redeploy. Alerts and Face ID
 need both.
 
-## 6. Connect Claude (plans and builds)
+## 6. Connect Claude (reviews, plans and builds)
 1. Open [`docs/plan-build-task.txt`](plan-build-task.txt) and copy all of it. **Don't edit the file** in your
    copy, or later updates will conflict.
 2. At [claude.ai/code/routines](https://claude.ai/code/routines), create a task. Attach your copy and every app.
@@ -78,7 +78,7 @@ need both.
 5. In Vercel, set `PATCHBOARD_WEBHOOK_URL` to the URL (it ends in `/fire`) and `PATCHBOARD_WEBHOOK_KEY` to the
    token. Redeploy.
 
-Test it: add a small note and tap **Write the plan**.
+Test it: add a small note marked **bug** and tap **Write the plan first**.
 
 ## 7. iPhone alerts
 1. On any computer with Node, run `npx web-push generate-vapid-keys`. In Vercel set `VAPID_PUBLIC_KEY` and
@@ -190,7 +190,7 @@ the code; ask Claude Code to merge it.
 | Problem | Check |
 | --- | --- |
 | Lists are empty or won't load | The token includes that repository and hasn't expired; names in `src/config.ts` match |
-| "Write the plan" fails | Both `PATCHBOARD_` variables, then redeploy |
+| "Write the plan first" fails | Both `PATCHBOARD_` variables, then redeploy |
 | Nothing happens after planning starts | **Watch progress**, and that the task has every repository attached |
 | No alerts | Webhook secret matches (GitHub shows recent deliveries), Blob store connected, app opened from the Home Screen |
 | "Too many wrong passwords" | Wait 15 minutes |

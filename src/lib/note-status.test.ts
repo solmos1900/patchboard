@@ -4,7 +4,14 @@ import { buildIssue, parseNoteInput } from "./notes";
 import {
   FEEDBACK_MARKER,
   PLAN_MARKER,
+  IDEA_MARKER,
   canRestart,
+  canRun,
+  parseIdea,
+  planLabel,
+  startModes,
+  startLabel,
+  startedSince,
   closesIssue,
   deriveNoteStatus,
   lastMark,
@@ -20,7 +27,7 @@ import { APPS, OWNER } from "../config";
 
 const APP = APPS[0];
 
-const base = { closed: false, stage: null, pr: null, planMark: null } as const;
+const base = { closed: false, stage: null, pr: null, planMark: null, ideaMark: null } as const;
 const pr = { state: "open", merged: false, draft: false, awaitingChanges: false } as const;
 
 describe("deriveNoteStatus", () => {
@@ -174,5 +181,92 @@ describe("canRestart", () => {
     for (const status of ["new", "plan_ready", "review", "done"] as const) {
       assert.equal(canRestart({ ...run, status }, after(999)), false);
     }
+  });
+});
+
+describe("feature reviews and quick builds", () => {
+  it("offers what fits the note's type", () => {
+    assert.deepEqual(startModes("bug"), ["build", "plan"]);
+    assert.deepEqual(startModes("change"), ["build", "plan"]);
+    assert.deepEqual(startModes("feature"), ["explore"]);
+    assert.deepEqual(startModes(null), ["build", "plan", "explore"]);
+  });
+  it("names each way to begin", () => {
+    assert.equal(startLabel("build", "bug"), "Build now");
+    assert.equal(startLabel("plan", null), "Write the plan first");
+    assert.equal(startLabel("explore", "feature"), "Think it through");
+    assert.equal(startLabel("explore", null), "It's a new idea");
+  });
+  it("never lets a feature skip its review", () => {
+    const none = { plan: false, idea: false };
+    assert.equal(canRun("build", "feature", none), false);
+    assert.equal(canRun("plan", "feature", none), false);
+    assert.equal(canRun("explore", "feature", none), true);
+    assert.equal(canRun("plan", "feature", { plan: false, idea: true }), true);
+    assert.equal(canRun("build", "feature", { plan: false, idea: true }), false);
+    assert.equal(canRun("build", "feature", { plan: true, idea: true }), true);
+    assert.equal(canRun("build", "bug", none), true);
+  });
+  it("follows a review through", () => {
+    const explore = { ...base, stage: "explore" as const };
+    assert.equal(deriveNoteStatus(explore), "exploring");
+    assert.equal(deriveNoteStatus({ ...explore, ideaMark: "reply" }), "idea_ready");
+    assert.equal(
+      deriveNoteStatus({ ...explore, ideaMark: "feedback", planMark: "feedback" }),
+      "exploring",
+    );
+  });
+  it("reads a review's tag and survives a bad one", () => {
+    const tag = (json: string) => `${IDEA_MARKER} ${json} -->\nReview`;
+    assert.deepEqual(
+      parseIdea(tag('{"verdict":"skip","drawings":["a1b2c3d4/1","../x","a1b2c3d4/3"]}')),
+      { verdict: "skip", drawings: ["a1b2c3d4/1"] },
+    );
+    for (const bad of [tag("{oops"), tag('{"verdict":"yes"}'), tag("null"), "no tag"]) {
+      assert.deepEqual(parseIdea(bad), { verdict: null, drawings: [] });
+    }
+    assert.equal(planLabel("smaller"), "Plan the smaller version");
+    assert.equal(planLabel("skip"), "Plan it anyway");
+    assert.equal(planLabel("build"), "Plan it");
+    assert.equal(planLabel(null), "Plan it");
+  });
+  it("marks a new review unread and offers a restart", () => {
+    const review = { id: 9, body: `${IDEA_MARKER} {} -->`, byOwner: true };
+    assert.equal(
+      resultId({ status: "idea_ready", comments: [review], prComments: [], pull: null }),
+      "idea:9",
+    );
+    const run = { status: "exploring" as const, sessionUrl: "u", updatedAt: "2026-01-01T00:00:00Z" };
+    const after = (m: number) => Date.parse(run.updatedAt) + m * 60_000;
+    assert.equal(canRestart(run, after(9)), false);
+    assert.equal(canRestart(run, after(10)), true);
+  });
+});
+
+describe("never stuck", () => {
+  it("lets you restart the step a note is already on", () => {
+    const has = { plan: false, idea: false };
+    assert.equal(canRun("plan", "feature", { ...has, stage: "plan" }), true);
+    assert.equal(canRun("build", "feature", { ...has, stage: "build" }), true);
+    assert.equal(canRun("build", "feature", { ...has, stage: "plan" }), false);
+    assert.equal(canRun("plan", "feature", { ...has, stage: null }), false);
+  });
+  it("shows a second build after a pull request was closed", () => {
+    const closed = { ...pr, state: "closed" } as const;
+    const stage = "build" as const;
+    assert.equal(
+      deriveNoteStatus({ ...base, stage, pr: { ...closed, retried: true } }),
+      "building",
+    );
+    const session = (at: string) => ({
+      body: sessionComment("https://claude.ai/code/session_1"),
+      byOwner: true,
+      createdAt: at,
+    });
+    const closedAt = "2026-01-02T00:00:00Z";
+    assert.equal(startedSince([session("2026-01-01T00:00:00Z")], closedAt), false);
+    assert.equal(startedSince([session("2026-01-03T00:00:00Z")], closedAt), true);
+    assert.equal(startedSince([{ ...session("2026-01-03T00:00:00Z"), byOwner: false }], closedAt), false);
+    assert.equal(startedSince([session("2026-01-03T00:00:00Z")], null), false);
   });
 });

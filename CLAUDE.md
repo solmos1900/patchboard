@@ -15,8 +15,8 @@ Look up your area there and open only those files. Setup is in `docs/SETUP.md`; 
   request that the task needs pasting again.
 - **Text can mention a tag without being one.** Check for the tag you expect before the change-request tag.
 - **Only the owner counts.** Ignore issues and comments from anyone but `REPO_OWNER_LOGIN`; some repos may be public.
-- **Building always starts from a plan**, and merging happens only when the owner taps it. Merges pin the
-  commit that was reviewed.
+- **A feature is reviewed and planned before it is built**; bugs and changes may build directly. Merging
+  happens only when the owner taps it. Merges pin the commit that was reviewed.
 - **Secrets stay on the server.** The GitHub token and webhook keys never reach the browser.
 - **Every route needs sign-in** unless it is in `PUBLIC_PATHS` in `src/middleware.ts`; those guard themselves. It
   skips paths ending in an image extension, so image routes check sign-in themselves.

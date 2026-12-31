@@ -3,6 +3,7 @@ import { appName } from "./client-api";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   FIX_MARKER,
+  IDEA_MARKER,
   PLAN_MARKER,
   PR_MARKER,
   REVISED_MARKER,
@@ -108,7 +109,16 @@ export function alertFromEvent(event: string, payload: Payload): Alert | null {
           )
         : null;
     }
-    if (!comment.body.includes(PLAN_MARKER)) return null;
+    if (!comment.body.includes(PLAN_MARKER)) {
+      return comment.body.includes(IDEA_MARKER)
+        ? alert(
+            "Review ready",
+            issue.title,
+            "Tap to read it and decide.",
+            notePath(repo.full_name, issue.number),
+          )
+        : null;
+    }
     return alert(
       "Plan ready",
       issue.title,

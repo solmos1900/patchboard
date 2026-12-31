@@ -62,7 +62,9 @@ export function noteStatusClass(status: NoteStatus): string {
   switch (status) {
     case "review":
     case "plan_ready":
+    case "idea_ready":
       return "bg-teal-100 text-teal-900 border-teal-200";
+    case "exploring":
     case "planning":
     case "building":
       return "bg-blue-100 text-blue-800 border-blue-200";

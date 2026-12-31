@@ -29,7 +29,8 @@ Every open bug, feature and change for all your projects sits in one list, sorte
 digging through Claude sessions to work out where something went. Finished items stay listed for two weeks, and
 remain as issues in your GitHub repositories.
 
-When you're ready, Claude writes a plan in plain words and builds it only after you say so.
+When you're ready, Claude can fix a bug right away or plan it first. A new feature gets an honest review, with a
+simple drawing when it helps, before anything is planned or built.
 
 <p align="center">
   <img src="docs/images/add.png" alt="Add a note: project, description, screenshots and type" width="260">
@@ -85,7 +86,7 @@ You need a GitHub account and a free Vercel account. Plans, builds and bug scans
 4. **Deploy.** [Import your copy into Vercel](https://vercel.com/new) with `GITHUB_TOKEN` and `DASHBOARD_PASSWORD`.
 5. **Open your site** on your phone and sign in.
 
-Then [add storage](docs/SETUP.md#5-add-storage), [connect Claude](docs/SETUP.md#6-connect-claude-plans-and-builds), [turn on alerts](docs/SETUP.md#7-iphone-alerts) and [start bug scans](docs/SETUP.md#10-find-and-fix-bugs-optional).
+Then [add storage](docs/SETUP.md#5-add-storage), [connect Claude](docs/SETUP.md#6-connect-claude-reviews-plans-and-builds), [turn on alerts](docs/SETUP.md#7-iphone-alerts) and [start bug scans](docs/SETUP.md#10-find-and-fix-bugs-optional).
 
 ## Good to know
 

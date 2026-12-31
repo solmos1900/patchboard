@@ -5,11 +5,12 @@ import {
   isRoutineFireUrl,
 } from "./fix-webhook-request";
 
-export const GREENLIGHT_MODES = ["plan", "build"] as const;
+export const GREENLIGHT_MODES = ["explore", "plan", "build"] as const;
 export type GreenlightMode = (typeof GREENLIGHT_MODES)[number];
 /** `revise` updates an existing pull request, so it targets a PR number. */
 export type TaskMode = GreenlightMode | "revise";
 export const MODE_LABEL: Record<GreenlightMode, string> = {
+  explore: "patchboard: exploring",
   plan: "patchboard: planning",
   build: "patchboard: building",
 };

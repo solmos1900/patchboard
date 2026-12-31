@@ -7,18 +7,23 @@ import {
   FEEDBACK_MARKER,
   canRestart,
   PLAN_MARKER,
+  IDEA_MARKER,
   PR_MARKER,
   REVISED_MARKER,
+  canRun,
   closesIssue,
   deriveNoteStatus,
   hasPlan,
+  parseIdea,
   resultId,
+  startedSince,
   lastMark,
   latestSession,
   sessionComment,
   readable,
   splitNoteBody,
   type NoteStatus,
+  type Verdict,
 } from "./note-status";
 import {
   ASSET_BRANCH,
@@ -89,6 +94,8 @@ export type NoteDetail = Note & {
   text: string;
   screenshots: string[];
   plan: string | null;
+  /** The newest feature review. */
+  idea: { text: string; verdict: Verdict | null; drawings: string[] } | null;
   sessionUrl: string | null;
   canRestart: boolean;
   pullDetail: PullDetail | null;
@@ -115,12 +122,18 @@ type GhPull = {
   state: "open" | "closed";
   draft: boolean;
   merged_at: string | null;
+  closed_at?: string | null;
   mergeable?: boolean | null;
   changed_files?: number;
   head: { sha: string };
   user: GhUser;
 };
-type GhComment = { id: number; body: string; user: GhUser };
+type GhComment = {
+  id: number;
+  body: string;
+  user: GhUser;
+  created_at: string;
+};
 
 const DONE_DAYS = 14;
 const byOwner = (user: GhUser) =>
@@ -144,6 +157,7 @@ const fetchComments = async (repo: Repo, number: number) =>
     body: c.body ?? "",
     byOwner: byOwner(c.user),
     user: c.user,
+    createdAt: c.created_at,
   }));
 
 /** Recent Patchboard pull requests, newest activity first. */
@@ -154,17 +168,19 @@ async function fetchNotePulls(repo: Repo): Promise<GhPull[]> {
   return pulls.filter((p) => byOwner(p.user) && p.body?.includes(PR_MARKER));
 }
 
+/** The furthest step you have started. */
+const stageOf = (labels: string[]): GreenlightMode | null =>
+  (["build", "plan", "explore"] as const).find((mode) =>
+    labels.includes(MODE_LABEL[mode]),
+  ) ?? null;
+
 async function toNote(
   repo: Repo,
   issue: GhNote,
   pulls: GhPull[],
 ): Promise<{ note: Note; comments: Awaited<ReturnType<typeof fetchComments>> }> {
   const labels = issue.labels.map((l) => l.name);
-  const stage = labels.includes(MODE_LABEL.build)
-    ? "build"
-    : labels.includes(MODE_LABEL.plan)
-      ? "plan"
-      : null;
+  const stage = stageOf(labels);
   const linked = pulls.filter((p) => closesIssue(p.body) === issue.number);
   const pull = linked.find((p) => p.state === "open") ?? linked[0] ?? null;
   const closed = issue.state === "closed";
@@ -183,8 +199,12 @@ async function toNote(
       merged: pull.merged_at !== null,
       draft: pull.draft,
       awaitingChanges: lastMark(prComments, REVISED_MARKER) === "feedback",
+      retried:
+        pull.state === "closed" &&
+        startedSince(comments, pull.closed_at ?? null),
     },
     planMark: lastMark(comments, PLAN_MARKER),
+    ideaMark: lastMark(comments, IDEA_MARKER),
   });
   const note: Note = {
     repo: repo.fullName,
@@ -312,28 +332,56 @@ export async function getNote(
   const plan = comments.findLast(
     (c) => c.byOwner && c.body.includes(PLAN_MARKER),
   );
+  // A plan may quote the review tag, so it never counts as a review.
+  const review = comments.findLast(
+    (c) =>
+      c.byOwner && c.body.includes(IDEA_MARKER) && !c.body.includes(PLAN_MARKER),
+  );
   const sessionUrl = latestSession(comments);
   return {
     ...note,
     ...splitNoteBody(issue.body),
     plan: plan ? readable(plan.body) : null,
+    idea: review
+      ? { text: readable(review.body), ...parseIdea(review.body) }
+      : null,
     sessionUrl,
     canRestart: canRestart({ ...note, sessionUrl }, Date.now()),
     pullDetail,
   };
 }
 
+/** Returns what decides which actions the note allows. */
 export async function requireOwnNote(repo: Repo, number: number) {
   const issue = await ghFetch<GhNote>(
     `/repos/${repo.fullName}/issues/${number}`,
   );
   if (!isOwnNote(issue)) throw new UserError("That isn't your note.", 403);
+  return {
+    type: noteHeading(issue.title, issue.body).type,
+    stage: stageOf(issue.labels.map((l) => l.name)),
+  };
 }
 
-/** Building always starts from a plan you could read first. */
-export async function requirePlan(repo: Repo, number: number) {
-  if (!hasPlan(await fetchComments(repo, number))) {
-    throw new UserError("Write the plan first.", 409);
+/** A feature is reviewed, then planned, then built. */
+export async function requireAllowed(
+  repo: Repo,
+  number: number,
+  mode: GreenlightMode,
+  { type, stage }: { type: NoteType | null; stage: GreenlightMode | null },
+) {
+  if (type !== "feature" || mode === "explore" || stage === mode) return;
+  const comments = await fetchComments(repo, number);
+  const has = {
+    stage,
+    plan: hasPlan(comments),
+    idea: comments.some((c) => c.byOwner && c.body.includes(IDEA_MARKER)),
+  };
+  if (!canRun(mode, type, has)) {
+    throw new UserError(
+      has.idea ? "Write the plan first." : "Think it through first.",
+      409,
+    );
   }
 }
 
@@ -383,11 +431,19 @@ export async function mergePull(repo: Repo, number: number, sha: string) {
   });
 }
 
-export async function readScreenshot(id: string, n: string): Promise<Buffer> {
+export async function readDrawing(id: string, n: string): Promise<Buffer> {
+  return readAsset(`drawings/${id}/${n}.svg`);
+}
+
+async function readAsset(path: string): Promise<Buffer> {
   const file = await ghFetch<{ content: string }>(
-    `/repos/${ASSET_REPO.fullName}/contents/screenshots/${id}/${n}.jpg?ref=${ASSET_BRANCH}`,
+    `/repos/${ASSET_REPO.fullName}/contents/${path}?ref=${ASSET_BRANCH}`,
   );
   return Buffer.from(file.content, "base64");
+}
+
+export async function readScreenshot(id: string, n: string): Promise<Buffer> {
+  return readAsset(`screenshots/${id}/${n}.jpg`);
 }
 
 async function ensureAssetBranch(): Promise<void> {
@@ -451,9 +507,10 @@ export async function markStage(
   mode: GreenlightMode,
 ): Promise<void> {
   const labels = `/repos/${repo}/issues/${number}/labels`;
-  // A build label left from a closed pull request would hide the new planning.
-  if (mode === "plan") {
-    await ghFetch(`${labels}/${encodeURIComponent(MODE_LABEL.build)}`, {
+  // A later step's label would hide the one being started again.
+  const later = { explore: ["plan", "build"], plan: ["build"], build: [] };
+  for (const stale of later[mode] as GreenlightMode[]) {
+    await ghFetch(`${labels}/${encodeURIComponent(MODE_LABEL[stale])}`, {
       method: "DELETE",
       optional: true,
     });

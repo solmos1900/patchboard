@@ -145,9 +145,13 @@ export function ConfirmButton({
 export function ChangesForm({
   action,
   success,
+  label = "Ask for changes",
+  prompt = "What should change?",
 }: {
   action: ItemAction;
   success: string;
+  label?: string;
+  prompt?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -160,7 +164,7 @@ export function ChangesForm({
         onClick={() => setOpen(true)}
       >
         <MessageSquareText />
-        Ask for changes
+        {label}
       </Button>
     );
   }
@@ -176,8 +180,8 @@ export function ChangesForm({
       }}
     >
       <Textarea
-        aria-label="What should change?"
-        placeholder="What should change?"
+        aria-label={prompt}
+        placeholder={prompt}
         autoFocus
         rows={4}
         maxLength={8000}

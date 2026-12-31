@@ -30,6 +30,24 @@ describe("verifySignature", () => {
 });
 
 describe("alertFromEvent", () => {
+  it("alerts when your feature review is ready, and only yours", () => {
+    const review = (login: string) => ({
+      action: "created",
+      repository,
+      issue: { number: 5, title: "Mood tracker" },
+      comment: {
+        body: '<!-- patchboard-idea {"verdict":"skip"} -->\nSkip it',
+        html_url: "https://example.com/c",
+        user: { login },
+      },
+    });
+    assert.deepEqual(alertFromEvent("issue_comment", review(OWNER)), {
+      title: `Review ready · ${APP}`,
+      body: "Mood tracker\nTap to read it and decide.",
+      url: `/notes/${OWNER}/${APP}/5`,
+    });
+    assert.equal(alertFromEvent("issue_comment", review("stranger")), null);
+  });
   it("alerts on the owner's ready and merged Patchboard PRs", () => {
     assert.equal(
       alertFromEvent("pull_request", pr(OWNER))?.title,
